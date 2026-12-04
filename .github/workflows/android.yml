@@ -1,4 +1,4 @@
-name: Build and publish Black Notch APK
+name: Build and publish Black Notch 2.0 APK
 
 on:
   push:
@@ -11,6 +11,7 @@ permissions:
   contents: write
 
 env:
+  APP_VERSION: '2.0.0'
   JAVA_VERSION: '17'
   ANDROID_COMPILE_SDK: '35'
   ANDROID_BUILD_TOOLS: '35.0.0'
@@ -19,7 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout clean Black Notch source
         uses: actions/checkout@v5
       - name: Set up JDK
         uses: actions/setup-java@v5
@@ -44,23 +45,25 @@ jobs:
         run: |
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-${ANDROID_COMPILE_SDK}" "build-tools;${ANDROID_BUILD_TOOLS}"
-      - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build clean Debug APK
+        run: |
+          gradle --no-daemon clean assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/BlackNotch-v${APP_VERSION}-debug.apk"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Black-Notch-debug-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: BlackNotch-v${{ env.APP_VERSION }}-debug-${{ github.run_number }}
+          path: app/build/outputs/apk/debug/BlackNotch-v${{ env.APP_VERSION }}-debug.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish APK to GitHub Releases
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: black-notch-debug-${{ github.run_number }}
-          name: Black Notch Debug ${{ github.run_number }}
-          body: Automated debug APK built from commit ${{ github.sha }}.
-          files: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: black-notch-v${{ env.APP_VERSION }}-build-${{ github.run_number }}
+          name: Black Notch v${{ env.APP_VERSION }} — Build ${{ github.run_number }}
+          body: Clean rebuild of Black Notch v${{ env.APP_VERSION }} from commit ${{ github.sha }}. Debug APK for manual testing.
+          files: app/build/outputs/apk/debug/BlackNotch-v${{ env.APP_VERSION }}-debug.apk
           draft: false
           prerelease: false
           make_latest: true
