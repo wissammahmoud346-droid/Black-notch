@@ -1,9 +1,36 @@
 # Black Notch
 
-Android overlay prototype for a rounded black camera-cutout mask.
+تطبيق Android أصلي بـ Kotlin لتخصيص تراكب زخرفي حول الكاميرا الأمامية، يستهدف Android 8.0+ (API 26+) ويستخدم Jetpack Compose وMaterial 3.
 
-## Build
-GitHub Actions builds a debug APK on every push to `main` and on manual workflow dispatch. Open **Actions**, select **Build Black Notch APK**, and download the `BlackNotch-debug-apk` artifact after a successful run.
+## تنزيل APK
 
-## Important limitations
-This is a normal Android application using `TYPE_APPLICATION_OVERLAY`. Android and Samsung may prevent overlays from appearing on the lock screen, protected/system surfaces, or some immersive fullscreen apps. It cannot guarantee coverage everywhere without privileged system-level changes. The app does not change display resolution.
+بعد نجاح GitHub Actions، افتح صفحة [Releases](https://github.com/wissammahmoud346-droid/Black-notch/releases) لتنزيل `app-debug.apk` مباشرة. سيُنشأ إصدار Debug جديد تلقائيًا لكل تحديث على فرع `main`، ويُتاح البناء يدويًا من **Actions → Build and publish Black Notch APK → Run workflow**. يحتفظ Actions أيضًا بنسخة Artifact لمدة 30 يومًا.
+
+> نسخة Debug مناسبة للتجربة والتثبيت اليدوي، وليست إصدارًا موقّعًا للنشر في Google Play.
+
+## المزايا
+
+- تغيير عرض وارتفاع النوتش واستدارة الحواف وشكلها وعتامتها.
+- تحريك التراكب أفقيًا ورأسيًا مع معاينة داخل التطبيق.
+- حفظ الإعدادات محليًا، والتشغيل والإيقاف، وخيار بدء الخدمة بعد إعادة التشغيل.
+- طلب إذن الظهور فوق التطبيقات من صفحة Android الرسمية، مع إشعار دائم للتحكم بالإخفاء المؤقت أو إيقاف الخدمة.
+
+## البناء محليًا
+
+يتطلب JDK 17 وAndroid SDK Platform 35 وBuild Tools 35.0.0 وGradle 8.11.1:
+
+```bash
+gradle --no-daemon assembleDebug
+```
+
+المخرج: `app/build/outputs/apk/debug/app-debug.apk`.
+
+## التراكب والخصوصية
+
+يحتاج عرض النوتش فوق التطبيقات إلى إذن `SYSTEM_ALERT_WINDOW` الذي يمنحه المستخدم يدويًا من إعدادات Android. هذه صلاحية خاصة بالتراكب وليست صلاحية عادية؛ لا يستخدم التطبيق Root أو ADB ولا يتجاوز موافقات النظام. تُستخدم خدمة أمامية وإشعار ظاهر ما دام التراكب يعمل. خيار بدء التشغيل يعيد تشغيل التراكب بعد إقلاع الجهاز إذا ظل الإذن مفعلًا، لكن قد تقيده إصدارات النظام أو إعدادات One UI/البطارية، وقد يتطلب فتح التطبيق مرة أخرى.
+
+التراكب لا يضمن الظهور فوق شاشة القفل أو كل الشاشات المحمية أو جميع أوضاع ملء الشاشة، وقد يخفيه Android أو One UI في حالات معينة. موضع الكاميرا وحواف الشاشة يختلفان بين الأجهزة، لذا قد تحتاج لمعايرة الإزاحة يدويًا على Galaxy A15 5G. لا يمكن التحقق من السلوك النهائي على جهاز فعلي من بيئة البناء وحدها.
+
+## الحزمة
+
+`com.wesam.blacknotch`
